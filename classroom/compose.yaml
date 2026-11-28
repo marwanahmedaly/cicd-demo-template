@@ -1,0 +1,23 @@
+name: cicd-classroom
+services:
+  jenkins:
+    build: .
+    container_name: cicd-jenkins
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - deploy:/deploy
+  web:
+    image: nginx:1.30.8-alpine
+    container_name: cicd-web
+    depends_on: [jenkins]
+    ports:
+      - "127.0.0.1:8081:81"   # staging
+      - "127.0.0.1:8082:82"   # production
+    volumes:
+      - deploy:/deploy:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+volumes:
+  jenkins_home:
+  deploy:
